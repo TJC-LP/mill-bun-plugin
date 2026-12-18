@@ -27,8 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `override def typeScriptVersion = Task { "5.7.3" }` keeps working (an integration fixture pins
   it). A custom `baseUrl` is left untouched. TypeScript 7 also stopped auto-including every
   `@types` package, so unless `types` is set in `compilerOptions` the plugin fills it with the
-  `@types/*` packages the module declares (for example `bun` for the default target), which is
-  what 5.x loaded implicitly. **Action:**
+  `@types/*` packages the module declares (for example `bun` for the default target). That is
+  narrower than 5.x, which loaded every package under `node_modules/@types`, including undeclared
+  transitive ones: declare an ambient-only `@types` package, or set `types` yourself, if code
+  relied on one arriving transitively. **Action:**
   - Pin TypeScript through `typeScriptVersion`, not `npmDevDeps`: a `typescript@5.x` entry in
     `npmDevDeps` now conflicts with the default `typescript@7.1.2` and fails dependency
     resolution.
@@ -40,8 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The test suite and examples now run on **Mill 1.4.1** (launchers from the official 1.4.1
   distribution, `.mill-version`, every fixture/example `//| mill-version` header, and
   `millTestkitVersion`). The compile target stays at Mill 1.1.5 and the plugin's own Scala at
-  3.8.2, so the supported floor is unchanged; the integration suite loading the 1.1.5-compiled
-  jar into Mill 1.4.1 is the forward-compatibility proof. Mill 1.4 compiles build files with
+  3.8.2, so the supported floor is unchanged. The integration suite runs fixtures in-process, and
+  now pins `mill-libs` to the testkit version as well: previously the in-process libraries stayed
+  at the 1.1.5 compile floor beside a newer core, a hybrid no consumer runs. The 1.1.5-compiled jar
+  running against the full 1.4.1 libraries is the forward-compatibility check. Mill 1.4 compiles build files with
   Scala 3.9.0, so `millbun.integration` (mill-testkit 1.4.1) builds on 3.9.0 and is now a
   standalone module: `ScalaTests` inherits the outer module's forced Scala artifact versions.
   Mill 1.4 also writes `PathRef` task results relative to named roots (`$MILL_OUT/...`), so the
