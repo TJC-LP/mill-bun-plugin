@@ -1,6 +1,7 @@
 package mill.bun
 
 import mill.api.PathRef
+import mill.javascriptlib.bun.BunTypeScriptModule
 import mill.testkit.IntegrationTester
 import utest._
 
@@ -150,7 +151,7 @@ object BunTypeScriptIntegrationTests extends BunIntegrationSuite {
       val packageJson = ujson.read(os.read(tester.workspacePath / "out" / "app" / "bunInstall.dest" / "package.json"))
       val devDeps = packageJson("devDependencies").obj
 
-      assert(devDeps("typescript").str == "5.7.3")
+      assert(devDeps("typescript").str == BunTypeScriptModule.DefaultTypeScriptVersion)
       assert(!devDeps.contains("@types/node"))
       assert(!devDeps.contains("@types/bun"))
     }

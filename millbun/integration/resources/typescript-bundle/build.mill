@@ -10,7 +10,6 @@ import mill.javascriptlib.bun.*
 
 object app extends BunTypeScriptModule {
   override def moduleDir = build.moduleDir
-  override def npmDevDeps = Task { Seq("typescript@5.7.3") }
   override def compilerOptions = Task {
     super.compilerOptions() ++ Map(
       "module" -> ujson.Str("esnext"),

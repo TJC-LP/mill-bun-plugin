@@ -57,8 +57,13 @@ trait BunTypeScriptModule extends TypeScriptModule with BunToolchainModule with 
   /** Runtime environment for Bun-executed programs and tests. */
   def bunRuntimeEnv: T[Map[String, String]] = Task { bunEnv() ++ forkEnv() }
 
-  /** TypeScript version used for `bun x tsc`. */
-  def typeScriptVersion: T[String] = Task { "5.7.3" }
+  /** TypeScript version used for `bun x tsc`.
+    *
+    * TypeScript 7 (the native compiler) by default. The generated tsconfig is rewritten by
+    * [[BunTypeScriptModule.modernizeTsconfig]] into a form both 7.x and 5.x accept, so pinning
+    * an older 5.x here keeps working.
+    */
+  def typeScriptVersion: T[String] = Task { BunTypeScriptModule.DefaultTypeScriptVersion }
 
   /** Node ambient types used for node-targeted Bun builds. */
   def nodeTypesVersion: T[String] = Task { "26.6.12" }
@@ -238,6 +243,7 @@ trait BunTypeScriptModule extends TypeScriptModule with BunToolchainModule with 
     ensureInstallArtifacts(Task.dest, bunInstall().path, bunLockfiles())
     BunTypeScriptModule.copyBunfigsTo(Task.dest, resolvedBunfigs())
     mkTsconfig()
+    BunTypeScriptModule.modernizeTsconfig(Task.dest / "tsconfig.json", Task.dest / "package.json")
 
     runBun(
       bunExecutable(),
@@ -723,11 +729,64 @@ trait BunTypeScriptModule extends TypeScriptModule with BunToolchainModule with 
 
 object BunTypeScriptModule {
 
+  /** Default [[BunTypeScriptModule.typeScriptVersion]]: TypeScript 7, the native compiler. */
+  val DefaultTypeScriptVersion = "7.1.2"
+
   /** Copy bunfig files into a workspace directory. Does NOT copy .npmrc — that belongs only in install workspaces. */
   def copyBunfigsTo(dest: os.Path, bunfigConfigs: Seq[PathRef]): Unit = {
     bunfigConfigs.foreach { cfg =>
       os.copy.over(cfg.path, dest / cfg.path.last, createFolders = true)
     }
+  }
+
+  /**
+   * Rewrite Mill's generated tsconfig into a form TypeScript 7 accepts.
+   *
+   * Upstream `TypeScriptModule` (through at least Mill 1.4.1) emits `"baseUrl": "."` with bare
+   * `paths` targets (`src/` plus a glob). TypeScript 7 removed `baseUrl` (TS5102) and requires
+   * `paths` targets to be relative (TS5090). With `baseUrl` at the tsconfig directory, dropping
+   * it and prefixing `./` resolves to exactly the same files, and TypeScript 5.x reads the
+   * result identically. A `baseUrl` other than `"."` is a user choice this cannot translate
+   * safely, so such a tsconfig is left untouched.
+   *
+   * TypeScript 7 also no longer loads every `@types` package by default (`types` defaults to
+   * `[]`), which would drop the ambient `@types/bun` / `@types/node` this plugin installs. Unless
+   * the user set `types`, it is filled with the `@types/` packages declared in `packageJson`:
+   * the set TypeScript 5.x auto-included, so both versions see the same ambient types.
+   */
+  private[bun] def modernizeTsconfig(tsconfig: os.Path, packageJson: os.Path): Unit = {
+    val json = ujson.read(os.read(tsconfig))
+    val declared =
+      if (os.exists(packageJson)) {
+        val pkg = ujson.read(os.read(packageJson))
+        Seq("dependencies", "devDependencies").flatMap(f => pkg.obj.get(f).toSeq.flatMap(_.obj.keys))
+      } else Seq.empty
+    os.write.over(tsconfig, ujson.write(modernizeTsconfigJson(json, ambientTypes(declared))))
+  }
+
+  /** `types` entries for the declared `@types/` packages: `@types/bun` -> `bun`. */
+  private[bun] def ambientTypes(declaredPackages: Seq[String]): Seq[String] =
+    declaredPackages.filter(_.startsWith("@types/")).map(_.stripPrefix("@types/")).distinct.sorted
+
+  private[bun] def modernizeTsconfigJson(json: ujson.Value, ambientTypes: Seq[String] = Nil): ujson.Value = {
+    json.obj.get("compilerOptions").map(_.obj).foreach { opts =>
+      if (ambientTypes.nonEmpty && !opts.contains("types"))
+        opts("types") = ujson.Arr.from(ambientTypes.map(ujson.Str(_)))
+      val baseUrl = opts.get("baseUrl").map(_.str)
+      if (baseUrl.forall(b => b == "." || b == "./")) {
+        def relative(p: String): String =
+          if (p.startsWith("./") || p.startsWith("../") || p.startsWith("/") || p.matches("^[A-Za-z]:[\\\\/].*")) p
+          else s"./$p"
+        opts.remove("baseUrl")
+        opts.get("paths").foreach { paths =>
+          paths.obj.mapValuesInPlace((_, targets) => ujson.Arr.from(targets.arr.map(t => ujson.Str(relative(t.str)))))
+        }
+        opts.get("typeRoots").foreach { roots =>
+          opts("typeRoots") = ujson.Arr.from(roots.arr.map(r => ujson.Str(relative(r.str))))
+        }
+      }
+    }
+    json
   }
 
   /** Generated Bun run/build/test workspaces should not retain install-only auth config. */

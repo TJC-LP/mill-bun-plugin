@@ -18,6 +18,10 @@ object app extends BunTypeScriptModule {
   // Production dependency
   override def npmDeps = Task { Seq("is-even@1.0.0") }
 
+  // is-even ships no types. TypeScript 7 is strict by default (implicit-any import = TS7016);
+  // this is the documented opt-out for code migrating from 5.x.
+  override def compilerOptions = Task { super.compilerOptions() ++ Map("strict" -> ujson.Bool(false)) }
+
   object test extends BunTypeScriptTests {
     // Test-only dependency — should land in devDependencies, not dependencies. Because it is a
     // dependency the outer module does not have, this test module needs its own bun.lock.

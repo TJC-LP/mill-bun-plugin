@@ -10,5 +10,6 @@ import mill.javascriptlib.bun.*
 
 object app extends BunTypeScriptModule {
   override def moduleDir = build.moduleDir
-  override def npmDevDeps = Task { Seq("typescript@5.7.3") }
+  // Pins the pre-native compiler: the generated tsconfig must keep working on TypeScript 5.x.
+  override def typeScriptVersion = Task { "5.7.3" }
 }
