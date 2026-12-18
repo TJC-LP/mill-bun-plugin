@@ -37,6 +37,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     behaviour while migrating.
   - Run `./mill <module>.bunLock` and commit the result (the typescript package now brings
     per-platform native binaries, all recorded in the lock).
+- The test suite and examples now run on **Mill 1.4.1** (launchers from the official 1.4.1
+  distribution, `.mill-version`, every fixture/example `//| mill-version` header, and
+  `millTestkitVersion`). The compile target stays at Mill 1.1.5 and the plugin's own Scala at
+  3.8.2, so the supported floor is unchanged; the integration suite loading the 1.1.5-compiled
+  jar into Mill 1.4.1 is the forward-compatibility proof. Mill 1.4 compiles build files with
+  Scala 3.9.0, so `millbun.integration` (mill-testkit 1.4.1) builds on 3.9.0 and is now a
+  standalone module: `ScalaTests` inherits the outer module's forced Scala artifact versions.
+  Mill 1.4 also writes `PathRef` task results relative to named roots (`$MILL_OUT/...`), so the
+  suite decodes them inside `MappedRoots.withMillDefaults`; scripts that parse `./mill show`
+  output for a path need the same treatment.
 
 ## [0.3.1] - Scala 3.9.0 LTS validation, Mill 1.1.8 (2026-09-04)
 
