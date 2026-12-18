@@ -5,6 +5,21 @@ All notable changes to `mill-bun-plugin` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Managed Bun default **1.4.1 → 1.4.5** (released 2026-11-19), with checksums for all twelve
+  release assets; 1.4.5 still writes `lockfileVersion` 2. 1.4.1 and earlier stay in the table for
+  explicit `bunVersion` pins. `@types/bun@1.4.5` is published, so `DefaultBunTypesVersion` matches
+  the managed Bun again. **Action:** TypeScript modules that use the default Bun now resolve
+  `@types/bun@1.4.5`, so a committed `bun.lock` pinning 1.4.0 fails the frozen install
+  ("lockfile had changes, but lockfile is frozen"); run `./mill <module>.bunLock` once after
+  upgrading and commit the result. Fixture and example locks are regenerated here.
+- Default `nodeTypesVersion` (the `@types/node` used for `bunTarget = "node"` builds)
+  **22.10.9 → 26.6.12**, the current Node LTS line; it supports TypeScript ≥ 5.6, which covers the
+  default `typeScriptVersion` 5.7.3. Modules that need older Node typings can still override it.
+
 ## [0.3.1] - Scala 3.9.0 LTS validation, Mill 1.1.8 (2026-09-04)
 
 ### Changed

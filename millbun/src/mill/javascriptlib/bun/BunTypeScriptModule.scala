@@ -61,7 +61,7 @@ trait BunTypeScriptModule extends TypeScriptModule with BunToolchainModule with 
   def typeScriptVersion: T[String] = Task { "5.7.3" }
 
   /** Node ambient types used for node-targeted Bun builds. */
-  def nodeTypesVersion: T[String] = Task { "22.10.9" }
+  def nodeTypesVersion: T[String] = Task { "26.6.12" }
 
   /** Bun ambient types used for bun-targeted Bun builds.
     *

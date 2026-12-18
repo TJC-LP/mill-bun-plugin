@@ -16,18 +16,19 @@ object BunToolchainModule {
    * Referenced by `bunVersion` and by the tests, so a bump is a one-line change here (plus the
    * checksum row below) rather than a hunt for literals.
    */
-  val DefaultBunVersion = "1.4.1"
+  val DefaultBunVersion = "1.4.5"
 
   /**
    * `@types/bun` version paired with [[DefaultBunVersion]] by default.
    *
    * `@types/bun` normally ships in lockstep with Bun, but npm can lag a release by a day or two
    * (1.4.1 shipped 2026-09-04 with no `@types/bun@1.4.1` yet). Tracking Bun blindly would make
-   * every TypeScript module's frozen install 404 on release day, so the shipped default pins the
-   * newest published types instead. Bump together with [[DefaultBunVersion]] once npm has caught
-   * up; modules that override `bunVersion` keep the lockstep behaviour.
+   * every TypeScript module's frozen install 404 on release day, so the shipped default carries
+   * its own types version. Set it to the newest published `@types/bun` when bumping
+   * [[DefaultBunVersion]] (they match again from 1.4.5); modules that override `bunVersion` keep
+   * the lockstep behaviour.
    */
-  val DefaultBunTypesVersion = "1.4.0"
+  val DefaultBunTypesVersion = "1.4.5"
 
   private val ModeledPackageJsonFields = Set(
     "dependencies",
@@ -94,6 +95,20 @@ object BunToolchainModule {
       "bun-windows-aarch64.zip" -> "41ea66155baf0ac1f8545f8d54544bcaf4908104193c5db9aad85d6f53ae1bd7",
       "bun-windows-x64.zip" -> "52b1f3028b01f43d37fefdf669d034a1ee2e0d96c56bb13c393bdaf169b1af84",
       "bun-windows-x64-baseline.zip" -> "2d1871e72b28165a8574a9c91de867cbe499f55b8c75facf4fb9e42888eddba6"
+    ),
+    "1.4.5" -> Map(
+      "bun-darwin-aarch64.zip" -> "b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10",
+      "bun-darwin-x64.zip" -> "a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd",
+      "bun-darwin-x64-baseline.zip" -> "fb0121739a7e80e7511b6bfe4d2116422b48ba18a013acadef0c425348e95891",
+      "bun-linux-aarch64.zip" -> "18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84",
+      "bun-linux-aarch64-musl.zip" -> "d655765d3a0c0fdf707e27c7aa1a4f2c84f1bbc1f759db7e6e3d3c5be414396c",
+      "bun-linux-x64.zip" -> "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb",
+      "bun-linux-x64-baseline.zip" -> "dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463",
+      "bun-linux-x64-musl.zip" -> "9b6bdba1fa0914b6adfe48e4438212e2c106d9199b77ba642a9b8a3968a49a59",
+      "bun-linux-x64-musl-baseline.zip" -> "96fb94108eed872ff623ed39007d6b5699a83a5d0086fcfba84921c18145e3e6",
+      "bun-windows-aarch64.zip" -> "41f57d49c3c6811888d9633c569e40b4eb1f7e92b5e5336e3abd3af03187d77a",
+      "bun-windows-x64.zip" -> "815ab45ec7f549abf87e6869584b506eab088e24225683957b7e150b47d6de30",
+      "bun-windows-x64-baseline.zip" -> "3c081c73865e7a3453a9d514cc2ba3d699880621bcf67bb17241ff5194cb1d4b"
     )
   )
 
@@ -104,7 +119,8 @@ object BunToolchainModule {
   private val SupportedLockfileVersions: Map[String, Int] = Map(
     "1.3.14" -> 1,
     "1.4.0" -> 2,
-    "1.4.1" -> 2
+    "1.4.1" -> 2,
+    "1.4.5" -> 2
   )
 
   private[bun] def supportedLockfileVersion(bunVersion: String): Option[Int] =
