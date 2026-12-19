@@ -5,10 +5,15 @@ All notable changes to `mill-bun-plugin` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - Bun 1.5, TypeScript 7, Scala.js 1.23, Mill 1.4.1 test suite (2026-12-19)
 
 ### Changed
 
+- Scala.js **1.22.0 → 1.23.0** in the README, `docs/MIGRATING-0.3.md`, the examples and every
+  Scala.js integration fixture. The plugin pins no Scala.js version of its own (each
+  `BunScalaJSModule` sets `scalaJSVersion`), so this only changes what is documented and tested;
+  1.22.0 keeps working. Note for library authors: 1.23 is not forward binary compatible, so a
+  library compiled with 1.23 can only be consumed by projects on 1.23 or newer.
 - Managed Bun default **1.4.1 → 1.5.0** (released 2026-12-18), with checksums for all twelve
   release assets of both 1.4.5 and 1.5.0; both still write `lockfileVersion` 2. 1.4.5 and earlier
   stay in the table for explicit `bunVersion` pins (`def bunVersion = Task { "1.4.5" }` to stay on

@@ -1,7 +1,7 @@
 //| mill-version: 1.4.1
 //| mill-jvm-version: system
 //| mvnDeps:
-//| - com.tjclp::mill-bun_mill1:0.3.1
+//| - com.tjclp::mill-bun_mill1:0.4.0
 
 package build
 
@@ -23,7 +23,7 @@ import mill.javascriptlib.bun.*
 object webServer extends BunScalaJSModule {
   override def sources = Task.Sources(build.moduleDir / "web-server" / "src")
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
   override def moduleKind = Task { ModuleKind.ESModule }
   override def bunBundleTarget = Task { "bun" }
 }
@@ -33,7 +33,7 @@ object webServer extends BunScalaJSModule {
 object todoApp extends BunScalaJSModule {
   override def sources = Task.Sources(build.moduleDir / "frontend" / "src")
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
   def mvnDeps = Seq(mvn"org.scala-js::scalajs-dom::2.8.1")
   override def moduleKind = Task { ModuleKind.ESModule }
   override def bunBundleTarget = Task { "browser" }
@@ -47,7 +47,7 @@ object fullstack extends Module {
   object shared extends BunScalaJSModule {
     override def sources = Task.Sources(build.moduleDir / "fullstack" / "shared")
     def scalaVersion = "3.9.0"
-    def scalaJSVersion = "1.22.0"
+    def scalaJSVersion = "1.23.0"
     override def moduleKind = Task { ModuleKind.ESModule }
   }
 
@@ -108,7 +108,7 @@ object client extends BunTypeScriptModule {
 // --- Scala.js browser frontend (alternative client) ---
 object scalaClient extends BunScalaJSModule {
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
   def mvnDeps = Seq(mvn"org.scala-js::scalajs-dom::2.8.1")
   override def moduleKind = Task { ModuleKind.ESModule }
   override def bunBundleTarget = Task { "browser" }

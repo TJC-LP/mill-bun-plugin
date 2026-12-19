@@ -16,7 +16,7 @@ object scalaApp extends BunScalaJSModule {
   // member manifest must all follow this name, or bun sees a different identity than Mill.
   override def bunWorkspacePackageName = Task { "scala-app-renamed" }
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
   override def moduleKind = Task { ModuleKind.ESModule }
   override def npmDeps = Task { Seq("is-even@1.0.0") }
   override def unmanagedDeps = Task.Sources(moduleDir / "shared-local")

@@ -9,7 +9,7 @@ Version 0.3 makes dependency installation reproducible by default and aligns Sca
 Every `BunScalaJSModule` now defines its own tested Scala.js version:
 
 ```scala
-def scalaJSVersion = "1.22.0"
+def scalaJSVersion = "1.23.0"
 ```
 
 The plugin no longer ships or invokes its own Scala.js linker worker. Linking delegates to Mill's `ScalaJSModule` implementation.

@@ -14,7 +14,7 @@ import mill.scalajslib.bun.*
 trait StubBunModule extends BunScalaJSModule {
   override def moduleDir = build.moduleDir
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
   override def moduleKind = Task { ModuleKind.CommonJSModule }
   override def bunExecutable = Task { "stub-bun" }
   // The stub never produces a real lockfile; the strict path is covered by real-bun fixtures.
