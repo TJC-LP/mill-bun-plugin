@@ -83,6 +83,14 @@ object BunToolchainTests extends TestSuite:
         val checksum = BunToolchainModule.bundledChecksum(version, asset)
         assert(checksum.exists(_.matches("[0-9a-f]{64}")))
 
+    test("bunTypesVersionFor keeps the types each former default shipped with"):
+      assert(
+        BunToolchainModule.bunTypesVersionFor(BunToolchainModule.DefaultBunVersion) == BunToolchainModule.DefaultBunTypesVersion
+      )
+      assert(BunToolchainModule.bunTypesVersionFor("1.4.1") == "1.4.0")
+      assert(BunToolchainModule.bunTypesVersionFor("1.4.5") == "1.4.5")
+      assert(BunToolchainModule.bunTypesVersionFor("1.3.14") == "1.3.14")
+
     test("pins the versions the docs and CI claim"):
       assert(BunToolchainModule.bundledVersions == Seq("1.3.14", "1.4.0", "1.4.1", "1.4.5", "1.5.0"))
       // The default must be one we ship checksums for, or the managed path cannot work offline.

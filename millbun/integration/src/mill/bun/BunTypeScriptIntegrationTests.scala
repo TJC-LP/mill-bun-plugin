@@ -16,6 +16,8 @@ object BunTypeScriptIntegrationTests extends BunIntegrationSuite {
 
     test("bundle") {
       val tester = this.tester("typescript-bundle")
+      // tsc must resolve the bare "src/format" import too, not only Bun's bundler.
+      assert(tester.eval("app.compile").isSuccess)
       val res = tester.eval("app.bundle")
       assert(res.isSuccess)
 

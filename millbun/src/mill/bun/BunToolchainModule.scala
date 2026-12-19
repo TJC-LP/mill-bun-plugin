@@ -30,6 +30,18 @@ object BunToolchainModule {
    */
   val DefaultBunTypesVersion = "1.5.0"
 
+  /**
+   * `@types/bun` for Bun versions whose default pairing was not lockstep. 1.4.1 shipped as the
+   * default with `@types/bun@1.4.0` (1.4.1 types were not on npm yet), so a build that now pins
+   * `bunVersion` to 1.4.1 keeps 1.4.0 and its committed `bun.lock` stays valid.
+   */
+  private val BunTypesOverrides: Map[String, String] = Map("1.4.1" -> "1.4.0")
+
+  /** `@types/bun` version paired with a Bun version: lockstep, except the entries above. */
+  def bunTypesVersionFor(bunVersion: String): String =
+    if (bunVersion == DefaultBunVersion) DefaultBunTypesVersion
+    else BunTypesOverrides.getOrElse(bunVersion, bunVersion)
+
   private val ModeledPackageJsonFields = Set(
     "dependencies",
     "devDependencies",

@@ -23,6 +23,19 @@ object TsconfigTests extends TestSuite:
       assert(opts("rootDir").str == ".")
       assert(opts("declarationDir").str == "declarations")
 
+    test("a catch-all paths entry replaces baseUrl resolution of bare specifiers"):
+      val opts = BunTypeScriptModule.modernizeTsconfigJson(upstream)("compilerOptions").obj
+      assert(opts("paths")("*").arr.map(_.str).toSeq == Seq("./*"))
+
+    test("no catch-all without a baseUrl, and a user catch-all wins"):
+      val noBase = ujson.Obj("compilerOptions" -> ujson.Obj("strict" -> true))
+      assert(!BunTypeScriptModule.modernizeTsconfigJson(noBase)("compilerOptions").obj.contains("paths"))
+      val userStar = ujson.Obj(
+        "compilerOptions" -> ujson.Obj("baseUrl" -> ".", "paths" -> ujson.Obj("*" -> ujson.Arr("vendor/*")))
+      )
+      val opts = BunTypeScriptModule.modernizeTsconfigJson(userStar)("compilerOptions").obj
+      assert(opts("paths")("*").arr.map(_.str).toSeq == Seq("./vendor/*"))
+
     test("leaves already-relative and absolute targets alone"):
       val json = ujson.Obj(
         "compilerOptions" -> ujson.Obj(

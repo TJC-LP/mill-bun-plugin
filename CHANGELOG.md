@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Managed Bun default **1.4.1 → 1.5.0** (released 2026-12-18), with checksums for all twelve
   release assets of both 1.4.5 and 1.5.0; both still write `lockfileVersion` 2. 1.4.5 and earlier
   stay in the table for explicit `bunVersion` pins (`def bunVersion = Task { "1.4.5" }` to stay on
-  1.4). `@types/bun@1.5.0` is published, so `DefaultBunTypesVersion` matches the managed Bun
+  1.4). A pin to 1.4.1, the previous default, keeps `@types/bun@1.4.0`, which it shipped with, so
+  its committed lock stays valid. `@types/bun@1.5.0` is published, so `DefaultBunTypesVersion` matches the managed Bun
   again. Bun 1.5 has breaking changes of its own that reach code the plugin runs
   ([oven-sh/bun#49571](https://github.com/oven-sh/bun/issues/49571)): in `bun test`, unawaited
   `.resolves`/`.rejects` no longer block, top-level `jest.mock()`/`vi.mock()` are hoisted, mocks
@@ -28,8 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Default `typeScriptVersion` **5.7.3 → 7.1.2**, the native TypeScript compiler
   (`BunTypeScriptModule.DefaultTypeScriptVersion`). Mill's upstream `TypeScriptModule` still
   generates `"baseUrl": "."` with bare `paths` targets, which TypeScript 7 rejects (TS5102,
-  TS5090); the plugin now rewrites the generated tsconfig to drop `baseUrl: "."` and prefix
-  `paths`/`typeRoots` entries with `./`. That form resolves identically on TypeScript 5.x, so
+  TS5090); the plugin now rewrites the generated tsconfig to drop `baseUrl: "."`, prefix
+  `paths`/`typeRoots` entries with `./`, and add a catch-all `"*": ["./*"]` `paths` entry so bare
+  root-relative imports such as `"src/lib"` still resolve in `tsc`, `bun run` and `bun build`. That form resolves identically on TypeScript 5.x, so
   `override def typeScriptVersion = Task { "5.7.3" }` keeps working (an integration fixture pins
   it). A custom `baseUrl` is left untouched. TypeScript 7 also stopped auto-including every
   `@types` package, so unless `types` is set in `compilerOptions` the plugin fills it with the

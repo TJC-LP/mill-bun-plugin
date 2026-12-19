@@ -71,14 +71,13 @@ trait BunTypeScriptModule extends TypeScriptModule with BunToolchainModule with 
   /** Bun ambient types used for bun-targeted Bun builds.
     *
     * `@types/bun` is published in lockstep with Bun itself, so this tracks [[bunVersion]] by
-    * default. The one exception is the plugin's own default Bun, which pairs with
-    * [[BunToolchainModule.DefaultBunTypesVersion]] — npm can lag a Bun release by a day or two,
-    * and the shipped default must never 404 on release day.
+    * default. The exceptions are in [[BunToolchainModule.bunTypesVersionFor]]: the plugin's own
+    * default Bun pairs with [[BunToolchainModule.DefaultBunTypesVersion]] (npm can lag a Bun
+    * release by a day or two, and the shipped default must never 404 on release day), and Bun
+    * versions that once shipped as the default keep the types version they shipped with, so a
+    * pin to them does not change committed locks.
     */
-  def bunTypesVersion: T[String] = Task {
-    if (bunVersion() == BunToolchainModule.DefaultBunVersion) BunToolchainModule.DefaultBunTypesVersion
-    else bunVersion()
-  }
+  def bunTypesVersion: T[String] = Task { BunToolchainModule.bunTypesVersionFor(bunVersion()) }
 
   /** Ambient runtime types aligned to the configured Bun target. */
   protected def ambientTypeDeps: T[Seq[String]] = Task {
@@ -774,6 +773,13 @@ object BunTypeScriptModule {
         opts("types") = ujson.Arr.from(ambientTypes.map(ujson.Str(_)))
       val baseUrl = opts.get("baseUrl").map(_.str)
       if (baseUrl.forall(b => b == "." || b == "./")) {
+        // `baseUrl: "."` also let bare specifiers such as "src/lib" resolve from the project root.
+        // A catch-all `paths` entry keeps that working: TypeScript (5.x and 7) and Bun try it after
+        // the more specific entries and still fall back to node_modules when it does not match.
+        if (baseUrl.isDefined) {
+          val paths = opts.getOrElseUpdate("paths", ujson.Obj()).obj
+          if (!paths.contains("*")) paths("*") = ujson.Arr(ujson.Str("./*"))
+        }
         def relative(p: String): String =
           if (p.startsWith("./") || p.startsWith("../") || p.startsWith("/") || p.matches("^[A-Za-z]:[\\\\/].*")) p
           else s"./$p"
