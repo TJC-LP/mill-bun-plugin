@@ -1,6 +1,6 @@
 package mill.bun
 
-import mill.api.PathRef
+import mill.api.{MappedRoots, PathRef}
 import mill.testkit.IntegrationTester
 import utest.TestSuite
 
@@ -24,9 +24,17 @@ trait BunIntegrationSuite extends TestSuite {
       useInMemory = true
     )
 
-  /** The path a task's `PathRef` result points at. */
+  /**
+   * The path a task's `PathRef` result points at.
+   *
+   * Mill 1.4 serializes `PathRef`s relative to named roots (`$MILL_OUT/app/bundle.dest`), and
+   * testkit's `out(...).value` decodes without any mapping in scope, so the read happens inside
+   * the fixture's own roots.
+   */
   protected def outputPath(tester: IntegrationTester, selector: String): os.Path =
-    tester.out(selector).value[PathRef].path
+    MappedRoots.withMillDefaults(outPath = tester.workspacePath / "out", workspacePath = tester.workspacePath) {
+      tester.out(selector).value[PathRef].path
+    }
 
   /** Mill's per-command log file, where a forked command's console output lands. */
   protected def commandLogPath(tester: IntegrationTester, selector: String): os.Path = {

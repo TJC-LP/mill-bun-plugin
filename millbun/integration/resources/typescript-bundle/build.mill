@@ -1,4 +1,4 @@
-//| mill-version: 1.1.8
+//| mill-version: 1.4.1
 //| mill-jvm-version: system
 //| mvnDeps:
 //| - com.tjclp::mill-bun_mill1:0.0.0-NIGHTLY
@@ -10,7 +10,6 @@ import mill.javascriptlib.bun.*
 
 object app extends BunTypeScriptModule {
   override def moduleDir = build.moduleDir
-  override def npmDevDeps = Task { Seq("typescript@5.7.3") }
   override def compilerOptions = Task {
     super.compilerOptions() ++ Map(
       "module" -> ujson.Str("esnext"),

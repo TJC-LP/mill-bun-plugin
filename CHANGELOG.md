@@ -5,6 +5,59 @@ All notable changes to `mill-bun-plugin` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Managed Bun default **1.4.1 → 1.5.0** (released 2026-12-18), with checksums for all twelve
+  release assets of both 1.4.5 and 1.5.0; both still write `lockfileVersion` 2. 1.4.5 and earlier
+  stay in the table for explicit `bunVersion` pins (`def bunVersion = Task { "1.4.5" }` to stay on
+  1.4). `@types/bun@1.5.0` is published, so `DefaultBunTypesVersion` matches the managed Bun
+  again. Bun 1.5 has breaking changes of its own that reach code the plugin runs
+  ([oven-sh/bun#49571](https://github.com/oven-sh/bun/issues/49571)): in `bun test`, unawaited
+  `.resolves`/`.rejects` no longer block, top-level `jest.mock()`/`vi.mock()` are hoisted, mocks
+  no longer leak between files and `"vitest"` is no longer an alias of `bun:test`; `bun build`
+  CSS output and default browser targets change; on POSIX `\` in a path is a literal character.
+  **Action:** TypeScript modules that use the default Bun now resolve `@types/bun@1.5.0`, so a
+  committed `bun.lock` pinning an older `@types/bun` fails the frozen install ("lockfile had
+  changes, but lockfile is frozen"); run `./mill <module>.bunLock` once after
+  upgrading and commit the result. Fixture and example locks are regenerated here.
+- Default `nodeTypesVersion` (the `@types/node` used for `bunTarget = "node"` builds)
+  **22.10.9 → 26.6.12**, the current Node LTS line; it supports TypeScript ≥ 5.6. Modules that
+  need older Node typings can still override it.
+- Default `typeScriptVersion` **5.7.3 → 7.1.2**, the native TypeScript compiler
+  (`BunTypeScriptModule.DefaultTypeScriptVersion`). Mill's upstream `TypeScriptModule` still
+  generates `"baseUrl": "."` with bare `paths` targets, which TypeScript 7 rejects (TS5102,
+  TS5090); the plugin now rewrites the generated tsconfig to drop `baseUrl: "."` and prefix
+  `paths`/`typeRoots` entries with `./`. That form resolves identically on TypeScript 5.x, so
+  `override def typeScriptVersion = Task { "5.7.3" }` keeps working (an integration fixture pins
+  it). A custom `baseUrl` is left untouched. TypeScript 7 also stopped auto-including every
+  `@types` package, so unless `types` is set in `compilerOptions` the plugin fills it with the
+  `@types/*` packages the module declares (for example `bun` for the default target). That is
+  narrower than 5.x, which loaded every package under `node_modules/@types`, including undeclared
+  transitive ones: declare an ambient-only `@types` package, or set `types` yourself, if code
+  relied on one arriving transitively. **Action:**
+  - Pin TypeScript through `typeScriptVersion`, not `npmDevDeps`: a `typescript@5.x` entry in
+    `npmDevDeps` now conflicts with the default `typescript@7.1.2` and fails dependency
+    resolution.
+  - TypeScript 7 enables `strict` by default, so code that compiled under 5.x can surface new
+    type errors; set `"strict" -> ujson.Bool(false)` in `compilerOptions` to keep the old
+    behaviour while migrating.
+  - Run `./mill <module>.bunLock` and commit the result (the typescript package now brings
+    per-platform native binaries, all recorded in the lock).
+- The test suite and examples now run on **Mill 1.4.1** (launchers from the official 1.4.1
+  distribution, `.mill-version`, every fixture/example `//| mill-version` header, and
+  `millTestkitVersion`). The compile target stays at Mill 1.1.5 and the plugin's own Scala at
+  3.8.2, so the supported floor is unchanged. The integration suite runs fixtures in-process, and
+  now pins `mill-libs` to the testkit version as well: previously the in-process libraries stayed
+  at the 1.1.5 compile floor beside a newer core, a hybrid no consumer runs. The 1.1.5-compiled jar
+  running against the full 1.4.1 libraries is the forward-compatibility check. Mill 1.4 compiles build files with
+  Scala 3.9.0, so `millbun.integration` (mill-testkit 1.4.1) builds on 3.9.0 and is now a
+  standalone module: `ScalaTests` inherits the outer module's forced Scala artifact versions.
+  Mill 1.4 also writes `PathRef` task results relative to named roots (`$MILL_OUT/...`), so the
+  suite decodes them inside `MappedRoots.withMillDefaults`; scripts that parse `./mill show`
+  output for a path need the same treatment.
+
 ## [0.3.1] - Scala 3.9.0 LTS validation, Mill 1.1.8 (2026-09-04)
 
 ### Changed
