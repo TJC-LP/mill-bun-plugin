@@ -9,7 +9,7 @@ It keeps Mill's task graph, caching, module relationships, Scala.js linker, and 
 - Mill 1.1.5+ (compiled against 1.1.5; the test suite and examples run on 1.4.1)
 - JDK 17+
 
-Bun does not need to be installed. The plugin downloads and checksum-verifies Bun 1.4.5 by default on macOS, Linux, and Windows x64/arm64. musl-based Linux (Alpine) is detected automatically; on x64 CPUs without AVX2, set `bunUseBaseline`. Set `MILL_BUN_USE_SYSTEM=true` to opt into the Bun on `PATH` instead.
+Bun does not need to be installed. The plugin downloads and checksum-verifies Bun 1.5.0 by default on macOS, Linux, and Windows x64/arm64. musl-based Linux (Alpine) is detected automatically; on x64 CPUs without AVX2, set `bunUseBaseline`. Set `MILL_BUN_USE_SYSTEM=true` to opt into the Bun on `PATH` instead.
 
 ## Scala.js quick start
 
@@ -133,14 +133,14 @@ Resolution order is:
 
 1. `bunExecutableOverride`
 2. system `PATH` when `bunUseSystem` or `MILL_BUN_USE_SYSTEM=true`
-3. checksum-verified managed Bun 1.4.5
+3. checksum-verified managed Bun 1.5.0
 
 Use `./mill app.bunDoctor` to print and validate the resolved executable, version, revision, mode, selected release asset, and linker.
 
 To run a Bun version with no bundled checksum, set `bunVersion` and `bunArchiveSha256` — the download URL is derived from the version and the detected platform:
 
 ```scala
-def bunVersion = Task { "1.4.5" }
+def bunVersion = Task { "1.5.0" }
 def bunArchiveSha256 = Task { Some("<sha256 from the release SHASUMS256.txt>") }
 ```
 

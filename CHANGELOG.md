@@ -9,12 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Managed Bun default **1.4.1 → 1.4.5** (released 2026-11-19), with checksums for all twelve
-  release assets; 1.4.5 still writes `lockfileVersion` 2. 1.4.1 and earlier stay in the table for
-  explicit `bunVersion` pins. `@types/bun@1.4.5` is published, so `DefaultBunTypesVersion` matches
-  the managed Bun again. **Action:** TypeScript modules that use the default Bun now resolve
-  `@types/bun@1.4.5`, so a committed `bun.lock` pinning 1.4.0 fails the frozen install
-  ("lockfile had changes, but lockfile is frozen"); run `./mill <module>.bunLock` once after
+- Managed Bun default **1.4.1 → 1.5.0** (released 2026-12-18), with checksums for all twelve
+  release assets of both 1.4.5 and 1.5.0; both still write `lockfileVersion` 2. 1.4.5 and earlier
+  stay in the table for explicit `bunVersion` pins (`def bunVersion = Task { "1.4.5" }` to stay on
+  1.4). `@types/bun@1.5.0` is published, so `DefaultBunTypesVersion` matches the managed Bun
+  again. Bun 1.5 has breaking changes of its own that reach code the plugin runs
+  ([oven-sh/bun#49571](https://github.com/oven-sh/bun/issues/49571)): in `bun test`, unawaited
+  `.resolves`/`.rejects` no longer block, top-level `jest.mock()`/`vi.mock()` are hoisted, mocks
+  no longer leak between files and `"vitest"` is no longer an alias of `bun:test`; `bun build`
+  CSS output and default browser targets change; on POSIX `\` in a path is a literal character.
+  **Action:** TypeScript modules that use the default Bun now resolve `@types/bun@1.5.0`, so a
+  committed `bun.lock` pinning an older `@types/bun` fails the frozen install ("lockfile had
+  changes, but lockfile is frozen"); run `./mill <module>.bunLock` once after
   upgrading and commit the result. Fixture and example locks are regenerated here.
 - Default `nodeTypesVersion` (the `@types/node` used for `bunTarget = "node"` builds)
   **22.10.9 → 26.6.12**, the current Node LTS line; it supports TypeScript ≥ 5.6. Modules that
