@@ -17,7 +17,7 @@ Bun does not need to be installed. The plugin downloads and checksum-verifies Bu
 //| mill-version: 1.4.1
 //| mill-jvm-version: system
 //| mvnDeps:
-//| - com.tjclp::mill-bun_mill1:0.3.1
+//| - com.tjclp::mill-bun_mill1:0.4.0
 
 package build
 
@@ -60,7 +60,7 @@ Scala.js versions are explicit: choose the version your application tests agains
 //| mill-version: 1.4.1
 //| mill-jvm-version: system
 //| mvnDeps:
-//| - com.tjclp::mill-bun_mill1:0.3.1
+//| - com.tjclp::mill-bun_mill1:0.4.0
 
 package build
 
