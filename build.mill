@@ -12,8 +12,8 @@ object millbun extends ScalaModule, PublishModule {
   // plugin is tested against (fixture `//| mill-version` headers are only read for the
   // mismatch warning). Kept at the latest stable Mill; the plugin jar under test is still
   // the one compiled against millVersion above, i.e. the real consumer shape.
-  def millTestkitVersion = "1.1.8"
-  // Must match the Scala that Mill 1.1.x compiles build files with (3.8.2): a plugin built
+  def millTestkitVersion = "1.4.1"
+  // Must match the Scala that Mill 1.1.x (the floor) compiles build files with (3.8.2): a plugin built
   // with a newer Scala emits TASTy that consumers' Mill cannot read. Fixtures and examples
   // are free to use newer Scala (they are on 3.9.0 LTS); this pin is not.
   def scalaVersion = "3.8.2"
@@ -33,9 +33,21 @@ object millbun extends ScalaModule, PublishModule {
     )
   }
 
-  object integration extends ScalaTests, TestModule.Utest {
+  // A standalone module rather than `ScalaTests`: mill-testkit is built with the Scala of the
+  // Mill it ships with (3.9.0 for 1.4.x), and 3.8.2 cannot read 3.9 TASTy. `ScalaTests` inherits
+  // the outer module's resolution params, which force every Scala artifact to the outer
+  // scalaVersion, so only a separate module can compile on 3.9.0. The plugin jar under test
+  // stays on 3.8.2 so Mill 1.1.x consumers can still load it.
+  object integration extends ScalaModule, TestModule.Utest {
+    def scalaVersion = "3.9.0"
+    def jvmVersion = millbun.jvmVersion
+    def moduleDeps = Seq(millbun)
     def mvnDeps = Seq(
       mvn"com.lihaoyi::mill-testkit:$millTestkitVersion",
+      // Fixtures run in-process on this classpath. Without this, mill-libs stays at the plugin's
+      // compile floor (1.1.5) beside a 1.4.1 core: a hybrid no consumer runs. Pinning it here
+      // makes the 1.1.5-compiled plugin jar run against the real 1.4.1 libraries.
+      mvn"com.lihaoyi::mill-libs:$millTestkitVersion",
       mvn"com.lihaoyi::utest:0.8.5"
     )
     override def resources = Task.Sources()

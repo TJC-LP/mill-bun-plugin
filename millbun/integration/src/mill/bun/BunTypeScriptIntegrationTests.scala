@@ -1,6 +1,7 @@
 package mill.bun
 
 import mill.api.PathRef
+import mill.javascriptlib.bun.BunTypeScriptModule
 import mill.testkit.IntegrationTester
 import utest._
 
@@ -15,6 +16,8 @@ object BunTypeScriptIntegrationTests extends BunIntegrationSuite {
 
     test("bundle") {
       val tester = this.tester("typescript-bundle")
+      // tsc must resolve the bare "src/format" import too, not only Bun's bundler.
+      assert(tester.eval("app.compile").isSuccess)
       val res = tester.eval("app.bundle")
       assert(res.isSuccess)
 
@@ -150,7 +153,7 @@ object BunTypeScriptIntegrationTests extends BunIntegrationSuite {
       val packageJson = ujson.read(os.read(tester.workspacePath / "out" / "app" / "bunInstall.dest" / "package.json"))
       val devDeps = packageJson("devDependencies").obj
 
-      assert(devDeps("typescript").str == "5.7.3")
+      assert(devDeps("typescript").str == BunTypeScriptModule.DefaultTypeScriptVersion)
       assert(!devDeps.contains("@types/node"))
       assert(!devDeps.contains("@types/bun"))
     }
