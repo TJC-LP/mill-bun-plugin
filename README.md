@@ -30,7 +30,7 @@ import mill.scalajslib.bun.*
 object app extends BunScalaJSModule {
   override def moduleDir = build.moduleDir
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
 
   override def moduleKind = Task { ModuleKind.ESModule }
   override def npmDeps = Task { Seq(bun"lodash@^4.17.21") }
@@ -90,7 +90,7 @@ Use the paired web traits when HTML and static assets are part of the applicatio
 ```scala
 object frontend extends BunScalaJSWebModule {
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
   override def moduleKind = Task { ModuleKind.ESModule }
 }
 
@@ -157,7 +157,7 @@ import mill.scalajslib.bun.*
 
 object scalaApp extends BunScalaJSModule {
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
   override def bunWorkspaceInstall = Task { Some(workspace.bunInstall()) }
 }
 
@@ -179,7 +179,7 @@ Mix `BunPublishModule` into a published Scala.js library to emit `META-INF/bun/b
 ```scala
 object ui extends BunScalaJSModule with BunPublishModule {
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
   override def npmPeerDeps = Task { Seq("react@^19.0.0") }
 }
 ```

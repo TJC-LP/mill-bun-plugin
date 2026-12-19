@@ -14,7 +14,7 @@ import mill.scalajslib.bun.*
 // resolve the same bun.lock, and only one dependency set can be recorded there.
 object lib extends BunScalaJSModule {
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
 
   override def moduleKind = Task { ModuleKind.ESModule }
   override def npmDeps = Task { Seq("lodash@4.17.21") }

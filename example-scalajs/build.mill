@@ -15,7 +15,7 @@ import mill.bun.bun
 object app extends BunScalaJSModule {
   override def moduleDir = build.moduleDir
   def scalaVersion = "3.9.0"
-  def scalaJSVersion = "1.22.0"
+  def scalaJSVersion = "1.23.0"
 
   override def moduleKind = Task { ModuleKind.ESModule }
   override def npmDeps = Task { Seq(bun"lodash@^4.17.21") }
